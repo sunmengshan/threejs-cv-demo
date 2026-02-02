@@ -1,0 +1,75 @@
+body {
+    margin: 0;
+    padding: 0;
+    background: #0a0a0a;
+    font-family: 'Courier New', monospace;
+    overflow: hidden;
+    color: #00ffff;
+}
+
+#particleCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    background: radial-gradient(circle at center, #0a0a0a 0%, #000000 100%);
+}
+
+#videoCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+#video {
+    display: none;
+}
+
+.info-panel {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 3;
+    background: rgba(0, 0, 0, 0.8);
+    border: 1px solid #00ffff;
+    padding: 15px;
+    border-radius: 5px;
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+}
+
+.gesture-info {
+    color: #00ffff;
+    font-size: 14px;
+    margin: 5px 0;
+    text-shadow: 0 0 10px rgba(0, 255, 255, 0.8);
+}
+
+.controls {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 3;
+    display: flex;
+    gap: 10px;
+}
+
+.control-btn {
+    background: rgba(0, 255, 255, 0.1);
+    border: 1px solid #00ffff;
+    color: #00ffff;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Courier New', monospace;
+    text-transform: uppercase;
+}
+
+.control-btn:hover {
+    background: rgba(0, 255, 255, 0.2);
+    box-shadow: 0 0 15px rgba(0, 255, 255, 0.8);
+    transform: translateY(-2px);
+}

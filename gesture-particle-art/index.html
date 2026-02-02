@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 手势控制粒子艺术</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- 使用 unpkg CDN 加速 MediaPipe -->
+    <script src="https://unpkg.com/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <canvas id="particleCanvas"></canvas>
+    <canvas id="videoCanvas"></canvas>
+    <video id="video" autoplay playsinline></video>
+
+    <div class="info-panel">
+        <div class="gesture-info">模型状态: <span id="modelStatus" style="color: #ffff00;">准备中...</span></div>
+        <div class="gesture-info">检测状态: <span id="detectionStatus" style="color: #ff6666;">未启动</span></div>
+        <div class="gesture-info">手指数量: <span id="fingerCount">-</span></div>
+        <div class="gesture-info">手势状态: <span id="gestureType">等待启动</span></div>
+        <div class="gesture-info">粒子数量: <span id="particleCount">0</span></div>
+        <div class="gesture-info">FPS: <span id="fps">0</span></div>
+    </div>
+
+    <div class="controls">
+        <button class="control-btn" id="startBtn" onclick="startCamera()">启动摄像头</button>
+        <button class="control-btn" onclick="togglePause()">暂停/继续</button>
+        <button class="control-btn" onclick="resetParticles()">重置粒子</button>
+    </div>
+
+    <script src="js/particle.js"></script>
+    <script src="js/gestures.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

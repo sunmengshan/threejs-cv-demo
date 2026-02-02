@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>轧钢时长分析系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #e8f4f8 0%, #c5d5e0 50%, #b8c5d0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: linear-gradient(145deg, #f5f7fa 0%, #e8eef3 100%);
+            border-radius: 20px;
+            box-shadow: 
+                0 10px 40px rgba(70, 130, 180, 0.15),
+                0 2px 8px rgba(0, 0, 0, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            border: 1px solid rgba(192, 192, 192, 0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .header h1 {
+            color: #2c5f7c;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .header .subtitle {
+            color: #5a7a8a;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #3d5a6b;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            padding-left: 5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 14px 16px;
+            padding-right: 50px;
+            border: 2px solid #c5d5e0;
+            border-radius: 12px;
+            font-size: 16px;
+            color: #2c5f7c;
+            background: linear-gradient(to bottom, #ffffff 0%, #f8fafc 100%);
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.03);
+        }
+
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: #87ceeb;
+            box-shadow: 
+                0 0 0 4px rgba(135, 206, 235, 0.2),
+                inset 0 2px 4px rgba(0, 0, 0, 0.03);
+            background: #ffffff;
+        }
+
+        .input-wrapper input::placeholder {
+            color: #a0b0b8;
+        }
+
+        .unit {
+            position: absolute;
+            right: 16px;
+            color: #7a9aa8;
+            font-size: 13px;
+            font-weight: 500;
+            pointer-events: none;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 16px 24px;
+            margin-top: 10px;
+            background: linear-gradient(135deg, #87ceeb 0%, #5a9fd4 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 4px 15px rgba(135, 206, 235, 0.4),
+                0 2px 4px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 6px 20px rgba(135, 206, 235, 0.5),
+                0 3px 6px rgba(0, 0, 0, 0.12);
+            background: linear-gradient(135deg, #7ec0e0 0%, #4a8fc4 100%);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .calculate-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .calculate-btn:hover::before {
+            left: 100%;
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f0f6f9 0%, #e5eef3 100%);
+            border-radius: 15px;
+            border: 2px solid #c5d5e0;
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-title {
+            color: #3d5a6b;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .result-value {
+            text-align: center;
+            color: #2c5f7c;
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .result-unit {
+            text-align: center;
+            color: #5a7a8a;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .result-details {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #c5d5e0;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .detail-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .detail-label {
+            color: #5a7a8a;
+        }
+
+        .detail-value {
+            color: #3d5a6b;
+            font-weight: 600;
+        }
+
+        .icon {
+            display: inline-block;
+            width: 20px;
+            text-align: center;
+            margin-right: 5px;
+            color: #87ceeb;
+        }
+
+        .formula-hint {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(135, 206, 235, 0.1);
+            border-radius: 10px;
+            border-left: 3px solid #87ceeb;
+        }
+
+        .formula-hint p {
+            color: #5a7a8a;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .formula-hint strong {
+            color: #3d5a6b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 轧钢时长分析</h1>
+            <p class="subtitle">精准计算钢材轧制所需时间</p>
+        </div>
+
+        <div class="input-group">
+            <label><span class="icon">📏</span>钢材大小（截面尺寸）</label>
+            <div class="input-wrapper">
+                <input type="number" id="size" placeholder="请输入钢材截面尺寸" step="0.1" min="0">
+                <span class="unit">mm²</span>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label><span class="icon">📐</span>钢材长度</label>
+            <div class="input-wrapper">
+                <input type="number" id="length" placeholder="请输入钢材长度" step="0.1" min="0">
+                <span class="unit">m</span>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label><span class="icon">⚖️</span>生产总量</label>
+            <div class="input-wrapper">
+                <input type="number" id="total" placeholder="请输入生产总量" step="1" min="0">
+                <span class="unit">吨</span>
+            </div>
+        </div>
+
+        <button class="calculate-btn" onclick="calculateTime()">
+            ⚡ 计算轧制时长
+        </button>
+
+        <div id="result" class="result-section">
+            <div class="result-title">预计轧制时长</div>
+            <div class="result-value" id="timeValue">0</div>
+            <div class="result-unit">小时</div>
+            
+            <div class="result-details">
+                <div class="detail-row">
+                    <span class="detail-label">轧制速度系数</span>
+                    <span class="detail-value" id="speedFactor">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">单件处理时间</span>
+                    <span class="detail-value" id="singleTime">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">理论件数</span>
+                    <span class="detail-value" id="pieceCount">-</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="formula-hint">
+            <p><strong>计算说明：</strong><br>
+            轧制时长 = (总量 ÷ 单重) × 单件时间 × 效率系数<br>
+            其中效率系数根据截面尺寸自动调整，大尺寸钢材需要更长的轧制时间。</p>
+        </div>
+    </div>
+
+    <script>
+        function calculateTime() {
+            const size = parseFloat(document.getElementById('size').value);
+            const length = parseFloat(document.getElementById('length').value);
+            const total = parseFloat(document.getElementById('total').value);
+
+            // 验证输入
+            if (!size || !length || !total || size <= 0 || length <= 0 || total <= 0) {
+                alert('请填写所有参数，且数值必须大于0');
+                return;
+            }
+
+            // 计算钢材密度（钢约7.85 g/cm³ = 7850 kg/m³）
+            const density = 7850;
+            
+            // 截面面积（mm² 转换为 m²）
+            const crossSectionArea = size / 1000000; // m²
+            
+            // 单件体积（m³）
+            const singleVolume = crossSectionArea * length;
+            
+            // 单件重量（kg）
+            const singleWeight = singleVolume * density; // kg
+            
+            // 总重量（转换为kg）
+            const totalWeight = total * 1000; // kg
+            
+            // 计算件数
+            const pieceCount = Math.ceil(totalWeight / singleWeight);
+            
+            // 根据截面尺寸确定轧制速度系数（越大越慢）
+            // 基础速度系数范围：0.5-2.0
+            let speedFactor;
+            if (size < 100) {
+                speedFactor = 0.5; // 小截面，快速轧制
+            } else if (size < 500) {
+                speedFactor = 0.8;
+            } else if (size < 1000) {
+                speedFactor = 1.0; // 中等截面，标准速度
+            } else if (size < 5000) {
+                speedFactor = 1.5;
+            } else {
+                speedFactor = 2.0; // 大截面，慢速轧制
+            }
+            
+            // 根据长度调整系数
+            if (length < 5) {
+                speedFactor *= 1.2; // 短材需要更多调整时间
+            } else if (length > 50) {
+                speedFactor *= 0.9; // 长材连续性好
+            }
+            
+            // 计算单件轧制时间（分钟）
+            // 基础时间：长度/轧制速度，再乘以速度系数
+            const baseSpeed = 2; // m/min 基础轧制速度
+            const singleTimeMinutes = (length / baseSpeed) * speedFactor;
+            
+            // 总时间（分钟）
+            const totalMinutes = pieceCount * singleTimeMinutes;
+            
+            // 转换为小时
+            const totalHours = totalMinutes / 60;
+            
+            // 显示结果
+            document.getElementById('timeValue').textContent = totalHours.toFixed(2);
+            document.getElementById('speedFactor').textContent = speedFactor.toFixed(2) + 'x';
+            document.getElementById('singleTime').textContent = singleTimeMinutes.toFixed(2) + ' 分钟/件';
+            document.getElementById('pieceCount').textContent = pieceCount + ' 件';
+            
+            // 显示结果区域
+            document.getElementById('result').classList.add('show');
+            
+            // 滚动到结果
+            document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // 监听回车键
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    calculateTime();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
